@@ -1,0 +1,11 @@
+{
+  "name": "ocr-form-filler",
+  "private": true,
+  "description": "Test tooling only. The extension itself needs no install step.",
+  "scripts": {
+    "test": "node --test tests/parse.test.js tests/combine.test.js tests/fill.test.js tests/ocr.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

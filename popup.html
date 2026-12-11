@@ -2,57 +2,99 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>OCR Form Filler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Receipt Filler</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <header class="app-header">
-    <h1>OCR Form Filler</h1>
-    <p class="subtitle">Image/PDF → text → form fields. Runs entirely on your device.</p>
-  </header>
+  <div id="app">
+    <header>
+      <h1>Receipt Filler</h1>
+      <button id="gear-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.8-1.18l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+      </button>
+    </header>
 
-  <main>
-    <section id="drop-zone" class="drop-zone" tabindex="0">
-      <div id="drop-zone-empty" class="drop-zone-empty">
-        <p><strong>Drop an image or PDF</strong>, paste from clipboard (Ctrl/Cmd+V),<br />or click to browse</p>
-        <input type="file" id="file-input" accept="image/*,application/pdf,.pdf" hidden />
+    <main>
+      <input type="file" id="file-input" accept="image/*,application/pdf,.pdf" hidden />
+      <button id="drop-zone" class="drop-zone" type="button">
+        Drop, paste or browse a receipt
+        <span class="muted">JPG, PNG, PDF</span>
+      </button>
+      <div id="file-line" class="file-line" hidden>
+        <img id="thumb" alt="" />
+        <span id="file-name"></span>
+        <button id="change-btn" class="link" type="button">Change</button>
       </div>
-      <img id="preview-image" alt="Selected image preview" hidden />
+      <div id="progress" class="progress" role="progressbar" aria-label="Reading receipt" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
+
+      <section id="results" hidden>
+        <dl id="summary" class="summary"></dl>
+        <div id="chips" class="chips" aria-live="polite"></div>
+        <div id="review-cards"></div>
+        <div id="items" class="items"></div>
+        <ul id="fill-notes" class="notes" aria-live="polite"></ul>
+        <details id="raw-text-details">
+          <summary>Show OCR text</summary>
+          <textarea id="raw-text" rows="8" spellcheck="false" readonly></textarea>
+        </details>
+        <details id="preview-details">
+          <summary>Show receipt</summary>
+          <div id="preview-pages"></div>
+        </details>
+      </section>
+    </main>
+
+    <section id="event-ask" class="event-ask" aria-label="Event date" hidden>
+      <label for="event-input">Event date</label>
+      <div class="event-row">
+        <input id="event-input" type="date" />
+        <button id="event-use" class="primary" type="button" disabled>Use</button>
+      </div>
+      <div id="event-choices" class="event-choices"></div>
     </section>
 
-    <div class="button-row">
-      <button id="extract-btn" disabled>Extract Text</button>
-      <button id="clear-btn" type="button">Clear</button>
+    <footer id="bottom-bar" hidden>
+      <button id="fill-btn" class="primary" type="button" disabled>Fill form</button>
+      <button id="refill-btn" class="link quiet" type="button" title="Fill a new or cleared form from scratch" hidden>Start over</button>
+      <button id="clear-btn" class="link quiet" type="button">Clear</button>
+    </footer>
+  </div>
+
+  <aside id="settings" aria-label="Settings" inert>
+    <header>
+      <h1>Settings</h1>
+      <button id="settings-close" class="icon-btn" type="button" title="Close" aria-label="Close settings">✕</button>
+    </header>
+    <div class="settings-body">
+      <label>Default item type <select id="set-itemType"></select></label>
+      <label class="check"><input id="set-combine" type="checkbox" /> Combine same items</label>
+      <label>Coupon mode
+        <select id="set-couponMode">
+          <option value="row">Own row (the site adds the minus)</option>
+          <option value="subtract">Subtract from item cost</option>
+          <option value="skip">Skip</option>
+        </select>
+      </label>
+      <label>Coupon option text <input id="set-couponType" type="text" /></label>
+      <label>Container fee option text <input id="set-feeType" type="text" /></label>
+      <label>Confidence threshold
+        <span class="muted">Lines read with less confidence than this get a review card</span>
+        <input id="set-minLine" type="number" min="1" max="100" />
+      </label>
+      <label>Word threshold <input id="set-minWord" type="number" min="1" max="100" /></label>
+      <p class="muted">Works offline. Nothing leaves your browser.</p>
     </div>
+  </aside>
 
-    <div id="status" class="status" aria-live="polite"></div>
-    <progress id="progress-bar" max="100" value="0" hidden></progress>
-
-    <section id="results" hidden>
-      <details id="raw-text-details">
-        <summary>Raw OCR text</summary>
-        <textarea id="raw-text" rows="6" spellcheck="false"></textarea>
-      </details>
-
-      <h2>Parsed fields</h2>
-      <p class="hint">Uncheck a field to skip it, or edit the value before filling.</p>
-      <p id="items-summary" class="items-summary" hidden></p>
-      <div id="item-count-check" class="item-count-check" hidden></div>
-      <div id="money-check" class="money-check" hidden></div>
-      <div id="fields-list" class="fields-list"></div>
-
-      <div class="button-row">
-        <button id="fill-btn" disabled>Fill Form</button>
-      </div>
-      <div id="fill-status" class="status" aria-live="polite"></div>
-    </section>
-  </main>
-
-  <footer>
-    <p>First OCR run downloads a small language-data file (~3&nbsp;MB, cached after that). No image, PDF, or text ever leaves your browser.</p>
-  </footer>
+  <div id="toasts" aria-live="polite"></div>
 
   <script src="config.js"></script>
+  <script src="combine.js"></script>
+  <script src="imgproc.js"></script>
+  <script src="glyphs.js"></script>
+  <script src="ocr.js"></script>
+  <script src="review.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

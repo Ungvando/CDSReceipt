@@ -2,234 +2,332 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Add New Receipt (Test Form)</title>
+<title>TEST - Add New Receipt (mock)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
-  .header { background: #2f6ea5; color: #fff; padding: 16px 24px; font-weight: bold; letter-spacing: 0.5px; }
-  .panel { background: #fff; margin: 16px; padding: 20px 24px; border-radius: 4px; }
-  .row { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 16px; }
-  .field { display: flex; flex-direction: column; font-size: 13px; color: #333; }
-  .field label { font-weight: bold; margin-bottom: 6px; }
-  .field input, .field select {
-    border: none; border-bottom: 2px solid #b23b3b; padding: 4px 2px; font-size: 14px;
-    background: transparent; min-width: 90px;
-  }
-  .field input:disabled, .field select:disabled {
-    background: #e8e8e8; border-bottom: 2px solid #ccc; color: #888;
-  }
-  .radio-group { display: flex; gap: 20px; align-items: center; margin-bottom: 16px; }
-  hr { border: none; border-top: 1px solid #ddd; margin: 16px 0; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 13px; padding: 6px 8px; }
-  td { padding: 4px 8px; }
-  td input, td select { width: 100%; box-sizing: border-box; }
-  .item-number { border-bottom: 2px solid #2f6ea5 !important; }
-  .btn { border: none; border-radius: 20px; padding: 10px 22px; font-weight: bold; cursor: pointer; }
-  .btn-save { background: #4fa8e0; color: #fff; }
-  .btn-clear { background: #d9534f; color: #fff; margin-right: 10px; }
-  .top-actions { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
-  .add-item { color: #2f6ea5; cursor: pointer; font-weight: bold; margin-top: 12px; display: inline-block; }
-  .trash { cursor: pointer; color: #2f6ea5; }
-  .dollar { color: #888; margin-right: 2px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Lato, "Segoe UI", Arial, sans-serif; background: #8a8a8a; color: #333; font-size: 14px; }
+  .testbar { background: #222; color: #ddd; padding: 8px 16px; font-size: 13px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .testbar b { color: #ffd54f; }
+  .testbar label { cursor: pointer; }
+  .testbar button { background: #444; color: #fff; border: 1px solid #666; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+
+  .modal-backdrop { position: fixed; inset: 40px 0 0 0; background: rgba(0,0,0,.35); overflow: auto; padding: 20px; }
+  .modal { background: #fff; max-width: 1640px; margin: 0 auto; box-shadow: 0 6px 30px rgba(0,0,0,.4); }
+  .modal-header { background: #3579b8; color: #fff; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { margin: 0; font-size: 19px; font-weight: 500; letter-spacing: .3px; }
+  .modal-header .close { background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; }
+  .modal-body { padding: 26px 22px 10px; }
+
+  .radios { display: flex; gap: 30px; padding: 6px 20px 16px; border-bottom: 1px solid #e3e3e3; }
+  .radios label { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #555; font-size: 15px; cursor: pointer; }
+  .radios input { width: 22px; height: 22px; accent-color: #3579b8; margin: 0; }
+
+  .totals { display: flex; align-items: flex-end; gap: 34px; padding: 18px 20px; border-bottom: 1px solid #e3e3e3; flex-wrap: wrap; }
+  .field label.lbl { display: block; font-weight: 600; font-size: 13.5px; color: #444; margin-bottom: 8px; white-space: nowrap; }
+  .money { position: relative; }
+  .money .cur { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px; pointer-events: none; }
+  input.u { border: 0; border-bottom: 1px solid #c8c8c8; padding: 8px 4px 8px 16px; font: inherit; width: 100%; text-align: right; outline: none; background: transparent; }
+  input.u.req { border-bottom-color: #e0444e; }
+  input.u:focus { border-bottom: 2px solid #3579b8; }
+  .ro { background: #eceff1; border-bottom: 1px solid #c8c8c8; padding: 9px 8px 9px 18px; text-align: right; min-width: 80px; }
+  .w95 { width: 95px; } .w80 { width: 82px; } .w115 { width: 115px; }
+  .btns { margin-left: auto; display: flex; gap: 30px; }
+  .pill { border: 0; border-radius: 24px; color: #fff; padding: 11px 16px; min-width: 125px; font-size: 15px; cursor: pointer; letter-spacing: .3px; }
+  .pill.red { background: #ef5350; } .pill.blue { background: #5bc0f0; }
+
+  .meta { display: flex; gap: 70px; padding: 22px 24px 16px; border-bottom: 1px solid #e3e3e3; align-items: flex-start; }
+  .meta input.u { text-align: left; padding-left: 4px; }
+  .date { display: flex; align-items: center; gap: 4px; }
+  .date .cal { color: #3579b8; font-size: 15px; }
+  .add-img { color: #2b7bd0; font-weight: 600; font-size: 13.5px; margin-top: 4px; cursor: pointer; }
+
+  .items { padding: 14px 24px 0; }
+  .row-grid { display: grid; grid-template-columns: 110px 240px 155px 1fr 60px 98px 90px 98px 118px 98px 98px 30px; gap: 6px; align-items: end; }
+  .row-head div { font-weight: 600; font-size: 13.5px; color: #444; padding-bottom: 6px; white-space: nowrap; }
+  .item-row { padding: 6px 0 14px; }
+  .item-row input.u.txt { text-align: left; padding-left: 4px; }
+  select.u { border: 0; border-bottom: 1px solid #c8c8c8; padding: 8px 4px; font: inherit; width: 100%; background: transparent; outline: none; cursor: pointer; }
+  select.u.type { border-bottom: 2px solid #5ab0e8; }
+  .chk { width: 22px; height: 22px; justify-self: center; margin-bottom: 8px; }
+  .trash { color: #2b7bd0; background: none; border: 0; cursor: pointer; font-size: 17px; padding-bottom: 10px; }
+  .add-item { display: flex; align-items: center; gap: 12px; color: #2b7bd0; font-weight: 700; padding: 18px 16px; border-top: 1px solid #e3e3e3; border-bottom: 1px solid #e3e3e3; margin: 8px 0 20px; cursor: pointer; background: none; border-left: 0; border-right: 0; width: 100%; font-size: 14px; }
+  .add-item .plus { width: 18px; height: 18px; border: 2px solid #2b7bd0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
+  .neg { color: #c62828; }
+  .ok { color: #2e7d32; font-weight: 700; } .bad { color: #c62828; font-weight: 700; }
+
+  #saved { display: none; background: #1e1e1e; color: #b5f5b5; margin: 0 22px 22px; padding: 12px; font-size: 12px; max-height: 340px; overflow: auto; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
-<div class="header">ADD NEW RECEIPT</div>
-
-<div class="panel">
-
-  <div class="radio-group">
-    <label><input type="radio" name="type" value="purchase" checked> Purchase</label>
-    <label><input type="radio" name="type" value="return"> Return</label>
-  </div>
-
-  <div class="top-actions">
-    <button class="btn btn-clear" onclick="clearPage()">CLEAR PAGE</button>
-    <button class="btn btn-save" onclick="saveForm()">SAVE</button>
-  </div>
-
-  <div class="row">
-    <div class="field">
-      <label>Receipt Sub Total</label>
-      <input type="number" step="0.01" id="receiptSubTotal" name="receiptSubTotal" value="0">
-    </div>
-    <div class="field">
-      <label>Receipt Tax</label>
-      <input type="number" step="0.01" id="receiptTax" name="receiptTax" value="0">
-    </div>
-    <div class="field">
-      <label>Allocated Subtotal</label>
-      <input type="number" step="0.01" id="allocatedSubtotal" name="allocatedSubtotal" value="0.00" disabled>
-    </div>
-    <div class="field">
-      <label>Allocated Tax</label>
-      <input type="number" step="0.01" id="allocatedTax" name="allocatedTax" value="0.00" disabled>
-    </div>
-    <div class="field">
-      <label>Allocated Grand Total</label>
-      <input type="number" step="0.01" id="allocatedGrandTotal" name="allocatedGrandTotal" value="0.00" disabled>
-    </div>
-    <div class="field">
-      <label>Variance</label>
-      <input type="number" step="0.01" id="variance" name="variance" value="0.00" disabled>
-    </div>
-    <div class="field">
-      <label>Tax Variance</label>
-      <input type="number" step="0.01" id="taxVariance" name="taxVariance" value="0.00" disabled>
-    </div>
-  </div>
-
-  <hr>
-
-  <div class="row">
-    <div class="field">
-      <label>Receipt Number</label>
-      <input type="text" id="receiptNumber" name="receiptNumber">
-    </div>
-    <div class="field">
-      <label>Receipt Date</label>
-      <input type="text" id="receiptDate" name="receiptDate" placeholder="MM/DD/YYYY">
-    </div>
-    <div class="field">
-      <label>Event Date</label>
-      <input type="text" id="eventDate" name="eventDate" placeholder="MM/DD/YYYY">
-    </div>
-  </div>
-
-  <hr>
-
-  <table id="itemsTable">
-    <thead>
-      <tr>
-        <th>Item Number</th>
-        <th>Description</th>
-        <th>Item Type</th>
-        <th>Assigned To/ Reason</th>
-        <th>Per lbs.</th>
-        <th>Units/lbs</th>
-        <th>Cost Per</th>
-        <th>Subtotal</th>
-        <th>Tax</th>
-        <th>Tax Amount</th>
-        <th>Total cost</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody id="itemsBody">
-      <!-- rows injected here -->
-    </tbody>
-  </table>
-
-  <span class="add-item" onclick="addItemRow()">&#10133; ADD ANOTHER ITEM</span>
-
+<div class="testbar">
+  <b>TEST FORM — not the real site</b>
+  <label><input type="checkbox" id="optDelay" checked> Slow new rows (300 ms)</label>
+  <label><input type="checkbox" id="optReset"> Reset row when Item Type changes</label>
+  <button type="button" id="reopen">Open modal</button>
+  <span id="status"></span>
 </div>
 
+<div class="modal-backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-header">
+      <h2 id="mTitle">ADD NEW RECEIPT</h2>
+      <button class="close" type="button" id="closeBtn" aria-label="Close">&#10006;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="receiptForm" autocomplete="off" onsubmit="return false">
+        <div class="radios">
+          <label><input type="radio" name="receiptType" formcontrolname="receiptType" value="Purchase" checked> Purchase</label>
+          <label><input type="radio" name="receiptType" formcontrolname="receiptType" value="Return"> Return</label>
+        </div>
+
+        <div class="totals">
+          <div class="field w95">
+            <label class="lbl" for="receiptSubTotal">Receipt Sub Total</label>
+            <div class="money"><span class="cur">$</span>
+              <input class="u num" id="receiptSubTotal" name="receiptSubTotal" formcontrolname="receiptSubTotal" value="0"></div>
+          </div>
+          <div class="field w95">
+            <label class="lbl" for="receiptTax">Receipt Tax</label>
+            <div class="money"><span class="cur">$</span>
+              <input class="u num" id="receiptTax" name="receiptTax" formcontrolname="receiptTax" value="0"></div>
+          </div>
+          <div class="field"><label class="lbl">Allocated Subtotal</label><div class="money"><span class="cur">$</span><div class="ro w95" id="allocSub">0.00</div></div></div>
+          <div class="field"><label class="lbl">Allocated Tax</label><div class="money"><span class="cur">$</span><div class="ro w80" id="allocTax">0.00</div></div></div>
+          <div class="field"><label class="lbl">Allocated Grand Total</label><div class="money"><span class="cur">$</span><div class="ro w115" id="allocGrand">0.00</div></div></div>
+          <div class="field"><label class="lbl">Variance</label><div class="money"><span class="cur">$</span><div class="ro w80" id="variance">0.00</div></div></div>
+          <div class="field"><label class="lbl">Tax Variance</label><div class="money"><span class="cur">$</span><div class="ro w80" id="taxVariance">0.00</div></div></div>
+          <div class="btns">
+            <button type="button" class="pill red" id="clearBtn">CLEAR PAGE</button>
+            <button type="button" class="pill blue" id="saveBtn">SAVE</button>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="field" style="width:120px">
+            <label class="lbl" for="receiptNumber">Receipt Number</label>
+            <input class="u req" id="receiptNumber" name="receiptNumber" formcontrolname="receiptNumber">
+          </div>
+          <div class="field" style="width:140px">
+            <label class="lbl" for="purchaseDate">Receipt Date</label>
+            <div class="date"><span class="cal">&#128197;</span>
+              <input class="u req form-control dp ng-invalid" id="purchaseDate" name="purchaseDate" formcontrolname="purchaseDate" placeholder="MM/DD/YYYY">
+              <dp-date-picker class="dp-material"><input class="dp-picker-input" hidden></dp-date-picker></div>
+          </div>
+          <div class="field" style="width:140px">
+            <label class="lbl" for="eventDate">Event Date</label>
+            <div class="date"><span class="cal">&#128197;</span>
+              <input class="u req form-control dp ng-invalid" id="eventDate" name="eventDate" formcontrolname="eventDate" placeholder="MM/DD/YYYY">
+              <dp-date-picker class="dp-material"><input class="dp-picker-input" hidden></dp-date-picker></div>
+          </div>
+          <div class="add-img">&#11014; ADD RECEIPT IMAGE</div>
+        </div>
+
+        <div class="items">
+          <div class="row-grid row-head">
+            <div>Item Number</div><div>Description</div><div>Item Type</div><div>Assigned To/ Reason</div>
+            <div>Per lbs.</div><div>Units/lbs.</div><div>Cost Per</div><div>Subtotal</div>
+            <div>Tax</div><div>Tax Amount</div><div>Total cost</div><div></div>
+          </div>
+          <div id="rows"></div>
+        </div>
+
+        <button type="button" class="add-item" id="addItemBtn"><span class="plus">+</span> ADD ANOTHER ITEM</button>
+      </form>
+    </div>
+    <pre id="saved"></pre>
+  </div>
+</div>
+
+<template id="rowTpl">
+  <div class="row-grid item-row">
+    <input class="u req txt" data-f="itemNumber" aria-label="Item Number">
+    <input class="u req txt" data-f="description" aria-label="Description">
+    <select autocomplete="off" class="u type form-control item-type-width" data-f="type" aria-label="Item Type">
+      <option value="">-Select Item Type-</option>
+    </select>
+    <input class="u txt" data-f="assignedTo" aria-label="Assigned To/ Reason" style="border-bottom-color:transparent">
+    <mat-checkbox class="mat-mdc-checkbox mat-accent"><div class="mdc-form-field"><div class="mdc-checkbox">
+      <input type="checkbox" class="mdc-checkbox__native-control chk" data-f="perLbs" aria-label="Per lbs.">
+    </div></div></mat-checkbox>
+    <input class="u req num" data-f="units" aria-label="Units/lbs." value="0.00">
+    <div class="money"><span class="cur">$</span><input class="u req num" data-f="costPer" aria-label="Cost Per" value="0.00"></div>
+    <div class="money"><span class="cur">$</span><input class="u num ro" data-f="subtotal" data-o="subtotal" aria-label="Subtotal" value="0.00" disabled></div>
+    <select class="u form-control addReceiptTaxRate" data-f="locationTaxRate" aria-label="Tax">
+      <option value="2: Object">A - 11.00%</option>
+      <option value="3: Object" selected>No Tax - 0%</option>
+    </select>
+    <div class="money"><span class="cur">$</span><div class="ro" data-o="taxAmount">0.00</div></div>
+    <div class="money"><span class="cur">$</span><div class="ro" data-o="total" style="border-bottom-color:#e0444e">0.00</div></div>
+    <button type="button" class="trash" title="Delete row" aria-label="Delete row">&#128465;</button>
+  </div>
+</template>
+
 <script>
-let itemCount = 0;
+(function () {
+  const rowsEl = document.getElementById('rows');
+  const tpl = document.getElementById('rowTpl');
+  const $ = id => document.getElementById(id);
+  let rowCount = 0;
 
-function addItemRow() {
-  itemCount++;
-  const tbody = document.getElementById('itemsBody');
-  const row = document.createElement('tr');
-  row.dataset.rowId = itemCount;
-  row.innerHTML = `
-    <td><input type="text" class="item-number" name="itemNumber_${itemCount}"></td>
-    <td><input type="text" name="description_${itemCount}"></td>
-    <td>
-      <select name="itemType_${itemCount}">
-        <option value=""></option>
-        <option value="grocery">Grocery</option>
-        <option value="supplies">Supplies</option>
-        <option value="equipment">Equipment</option>
-        <option value="other">Other</option>
-      </select>
-    </td>
-    <td><input type="text" name="assignedTo_${itemCount}"></td>
-    <td style="text-align:center;"><input type="checkbox" name="perLbs_${itemCount}" onchange="recalcRow(${itemCount})"></td>
-    <td><input type="number" step="0.01" name="units_${itemCount}" value="0" oninput="recalcRow(${itemCount})"></td>
-    <td><span class="dollar">$</span><input type="number" step="0.01" name="costPer_${itemCount}" value="0" oninput="recalcRow(${itemCount})"></td>
-    <td><span class="dollar">$</span><input type="number" step="0.01" name="subtotal_${itemCount}" value="0.00" disabled></td>
-    <td>
-      <select name="taxRate_${itemCount}" onchange="recalcRow(${itemCount})">
-        <option value="0">No Tax - 0%</option>
-        <option value="0.0725">7.25%</option>
-        <option value="0.09">9%</option>
-        <option value="0.105">10.5%</option>
-      </select>
-    </td>
-    <td><span class="dollar">$</span><input type="number" step="0.01" name="taxAmount_${itemCount}" value="0.00" disabled></td>
-    <td><span class="dollar">$</span><input type="number" step="0.01" name="totalCost_${itemCount}" value="0.00" disabled></td>
-    <td><span class="trash" onclick="removeRow(${itemCount})">&#128465;</span></td>
-  `;
-  tbody.appendChild(row);
-}
+  const num = v => { const n = parseFloat(String(v).replace(/[$,\s]/g, '')); return isNaN(n) ? 0 : n; };
+  const fmt = n => n.toFixed(2);
 
-function recalcRow(id) {
-  const units = parseFloat(document.querySelector(`[name="units_${id}"]`).value) || 0;
-  const costPer = parseFloat(document.querySelector(`[name="costPer_${id}"]`).value) || 0;
-  const taxRate = parseFloat(document.querySelector(`[name="taxRate_${id}"]`).value) || 0;
+  const TYPES = [['1: PRODUCT_CHARGE','Sample'],['2: ENHANCEMENT_CHARGE','Enhancement'],['3: COUPON_CHARGE','Coupon'],
+    ['4: SUBSTITUTE_CHARGE','Substitute Item'],['5: SUPPLY_CHARGE','Supply'],['6: EQUIPMENT_CHARGE','Equipment'],
+    ['7: CRV_CHARGE','Container Fee'],['8: UNBILLABLE_CHARGE','Unbillable Product']];
+  function fillTypes(sel) {
+    TYPES.forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.className = 'ng-star-inserted'; sel.appendChild(o); });
+  }
 
-  const subtotal = units * costPer;
-  const taxAmount = subtotal * taxRate;
-  const total = subtotal + taxAmount;
+  function buildRow() {
+    const i = rowCount++;
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.index = i;
+    node.querySelectorAll('[data-f]').forEach(el => {
+      const f = el.dataset.f;
+      el.id = f + '_' + i;
+      el.name = 'items[' + i + '].' + f;
+      el.setAttribute('formcontrolname', f);
+    });
+    // Per lbs.: locks Units/lbs. and opens the row's Subtotal, a moment later.
+    const lbs = node.querySelector('[data-f="perLbs"]');
+    lbs.id = 'mat-mdc-checkbox-' + (200 + i) + '-input';
+    lbs.addEventListener('change', () => setTimeout(() => {
+      node.querySelector('[data-f="units"]').disabled = lbs.checked;
+      node.querySelector('[data-f="subtotal"]').disabled = !lbs.checked;
+      recalc();
+    }, $('optDelay').checked ? 200 : 0));
+    const sel = node.querySelector('[data-f="type"]');
+    // Like Angular *ngFor: options can appear a moment after the row
+    if ($('optDelay').checked) setTimeout(() => fillTypes(sel), 250); else fillTypes(sel);
+    node.querySelector('.trash').addEventListener('click', () => { node.remove(); recalc(); });
+    node.querySelector('[data-f="type"]').addEventListener('change', () => {
+      if ($('optReset').checked) {
+        node.querySelectorAll('[data-f="units"],[data-f="costPer"]').forEach(el => el.value = '0.00');
+        node.querySelector('[data-f="itemNumber"]').value = '';
+        node.querySelector('[data-f="description"]').value = '';
+      }
+      recalc();
+    });
+    rowsEl.appendChild(node);
+    recalc();
+    return node;
+  }
 
-  document.querySelector(`[name="subtotal_${id}"]`).value = subtotal.toFixed(2);
-  document.querySelector(`[name="taxAmount_${id}"]`).value = taxAmount.toFixed(2);
-  document.querySelector(`[name="totalCost_${id}"]`).value = total.toFixed(2);
+  function addRow() {
+    if ($('optDelay').checked) setTimeout(buildRow, 300); else buildRow();
+  }
 
-  recalcHeader();
-}
+  function recalc() {
+    let sub = 0, tax = 0;
+    rowsEl.querySelectorAll('.item-row').forEach(r => {
+      const units = num(r.querySelector('[data-f="units"]').value);
+      const cost = num(r.querySelector('[data-f="costPer"]').value);
+      const sign = r.querySelector('[data-f="type"]').value === '3: COUPON_CHARGE' ? -1 : 1;
+      const perLb = r.querySelector('[data-f="perLbs"]').checked;
+      const subBox = r.querySelector('[data-f="subtotal"]');
+      // Per lb: the subtotal is typed and the weight is worked out from it.
+      const s = perLb ? num(subBox.value) : sign * Math.round(units * cost * 100) / 100;
+      if (perLb) r.querySelector('[data-f="units"]').value = cost ? fmt(s / cost) : '0.00';
+      const taxSel = r.querySelector('[data-f="locationTaxRate"]');
+      const rate = num((taxSel.options[taxSel.selectedIndex].text.match(/([\d.]+)%/) || [0, 0])[1]) / 100;
+      const t = s * rate; // rounded only when shown, so many small rows do not drift
+      const cells = { subtotal: s, taxAmount: t, total: s + t };
+      for (const k in cells) {
+        const el = r.querySelector('[data-o="' + k + '"]');
+        if (el.tagName === 'INPUT') { if (!perLb) el.value = fmt(cells[k]); }
+        else el.textContent = fmt(cells[k]);
+        el.classList.toggle('neg', cells[k] < 0);
+      }
+      sub += s; tax += t;
+    });
+    const v = num($('receiptSubTotal').value) - sub;
+    const tv = num($('receiptTax').value) - tax;
+    $('allocSub').textContent = fmt(sub);
+    $('allocTax').textContent = fmt(tax);
+    $('allocGrand').textContent = fmt(sub + tax);
+    $('variance').textContent = fmt(v);
+    $('taxVariance').textContent = fmt(tv);
+    const rows = rowsEl.querySelectorAll('.item-row').length;
+    const good = Math.abs(v) < 0.005 && Math.abs(tv) < 0.005;
+    $('status').innerHTML = rows + ' row(s) · ' +
+      (good ? '<span class="ok">Variance 0.00 ✓</span>' : '<span class="bad">Variance ' + fmt(v) + ' / Tax ' + fmt(tv) + '</span>');
+  }
 
-function recalcHeader() {
-  let subtotalSum = 0, taxSum = 0;
-  document.querySelectorAll('#itemsBody tr').forEach(row => {
-    const id = row.dataset.rowId;
-    subtotalSum += parseFloat(document.querySelector(`[name="subtotal_${id}"]`).value) || 0;
-    taxSum += parseFloat(document.querySelector(`[name="taxAmount_${id}"]`).value) || 0;
+  // Format number inputs on blur like the real site (0 -> 0.00)
+  document.addEventListener('focusout', e => {
+    if (e.target.matches && e.target.matches('input.num') && !['receiptSubTotal', 'receiptTax'].includes(e.target.id)) {
+      e.target.value = fmt(num(e.target.value));
+    }
+  });
+  document.addEventListener('input', e => { if (e.target.closest('#receiptForm')) recalc(); });
+  document.addEventListener('change', e => { if (e.target.closest('#receiptForm')) recalc(); });
+
+  // Like ng2-date-picker: opens a calendar on focus, and forgets any value that
+  // didn't arrive with an input event.
+  document.querySelectorAll('input.dp').forEach(el => {
+    let model = '';
+    const popup = document.createElement('div');
+    popup.className = 'dp-popup';
+    popup.textContent = 'calendar';
+    popup.style.cssText = 'display:none;position:absolute;background:#fff;border:1px solid #999;padding:20px;z-index:5';
+    el.parentElement.appendChild(popup);
+    el.addEventListener('focus', () => { popup.style.display = 'block'; });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') popup.style.display = 'none'; });
+    el.addEventListener('input', () => {
+      model = el.value;
+      const ok = /^\d\d\/\d\d\/\d{4}$/.test(model);
+      el.classList.toggle('ng-valid', ok);
+      el.classList.toggle('ng-invalid', !ok);
+    });
+    el.addEventListener('blur', () => { el.value = model; });
+    el.form.addEventListener('reset', () => { model = ''; el.classList.replace('ng-valid', 'ng-invalid'); });
   });
 
-  document.getElementById('allocatedSubtotal').value = subtotalSum.toFixed(2);
-  document.getElementById('allocatedTax').value = taxSum.toFixed(2);
-  document.getElementById('allocatedGrandTotal').value = (subtotalSum + taxSum).toFixed(2);
+  $('addItemBtn').addEventListener('click', addRow);
 
-  const receiptSubTotal = parseFloat(document.getElementById('receiptSubTotal').value) || 0;
-  const receiptTax = parseFloat(document.getElementById('receiptTax').value) || 0;
+  $('clearBtn').addEventListener('click', () => {
+    $('receiptForm').reset();
+    rowsEl.innerHTML = '';
+    rowCount = 0;
+    buildRow();
+    $('saved').style.display = 'none';
+  });
 
-  document.getElementById('variance').value = (receiptSubTotal - subtotalSum).toFixed(2);
-  document.getElementById('taxVariance').value = (receiptTax - taxSum).toFixed(2);
-}
+  $('saveBtn').addEventListener('click', () => {
+    const data = {
+      type: document.querySelector('input[name="receiptType"]:checked').value,
+      receiptSubTotal: $('receiptSubTotal').value,
+      receiptTax: $('receiptTax').value,
+      receiptNumber: $('receiptNumber').value,
+      receiptDate: $('purchaseDate').value,
+      eventDate: $('eventDate').value,
+      variance: $('variance').textContent,
+      taxVariance: $('taxVariance').textContent,
+      items: [...rowsEl.querySelectorAll('.item-row')].map(r => {
+        const o = {};
+        r.querySelectorAll('[data-f]').forEach(el => {
+          o[el.dataset.f] = el.type === 'checkbox' ? el.checked
+            : el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.value;
+        });
+        o.total = r.querySelector('[data-o="total"]').textContent;
+        return o;
+      })
+    };
+    const pre = $('saved');
+    pre.textContent = 'SAVED (test only, nothing sent):\n' + JSON.stringify(data, null, 2);
+    pre.style.display = 'block';
+    pre.scrollIntoView({ behavior: 'smooth' });
+  });
 
-function removeRow(id) {
-  const row = document.querySelector(`tr[data-row-id="${id}"]`);
-  if (row) row.remove();
-  recalcHeader();
-}
+  $('closeBtn').addEventListener('click', () => { $('backdrop').style.display = 'none'; });
+  $('reopen').addEventListener('click', () => { $('backdrop').style.display = 'block'; });
 
-function clearPage() {
-  document.getElementById('itemsBody').innerHTML = '';
-  document.getElementById('receiptSubTotal').value = 0;
-  document.getElementById('receiptTax').value = 0;
-  document.getElementById('receiptNumber').value = '';
-  document.getElementById('receiptDate').value = '';
-  document.getElementById('eventDate').value = '';
-  itemCount = 0;
-  addItemRow();
-  recalcHeader();
-}
-
-function saveForm() {
-  alert('Test form only — SAVE does nothing here. Check field values in devtools if needed.');
-}
-
-document.getElementById('receiptSubTotal').addEventListener('input', recalcHeader);
-document.getElementById('receiptTax').addEventListener('input', recalcHeader);
-
-// start with 3 empty rows like the screenshot
-addItemRow();
-addItemRow();
-addItemRow();
+  buildRow(); // the real form starts with 1 empty row
+})();
 </script>
-
 </body>
 </html>
